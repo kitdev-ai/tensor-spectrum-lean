@@ -1,0 +1,10 @@
+name = "TensorSpectrum"
+defaultTargets = ["TensorSpectrum"]
+
+[[require]]
+name = "physlib"
+git = "https://github.com/leanprover-community/physlib"
+rev = "3a61c790632fbb863b1a9a0f42cb9ff83a46af4f"
+
+[[lean_lib]]
+name = "TensorSpectrum"

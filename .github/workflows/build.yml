@@ -1,0 +1,37 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  no-sorry:
+    name: No sorry / admit / axiom in the library
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check sources
+        run: python3 scripts/check_no_sorry.py TensorSpectrum TensorSpectrum.lean
+
+  build:
+    name: lake build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Installs elan + the toolchain from lean-toolchain and runs `lake exe cache get`
+      # (prebuilt Mathlib oleans). Physlib itself is compiled from source.
+      - uses: leanprover/lean-action@v1.6.1
+        with:
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: lake build (fail on any sorry warning)
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+          if grep -q "declaration uses 'sorry'" build.log; then
+            echo "::error::build reports declarations using sorry"; exit 1
+          fi
